@@ -4,6 +4,7 @@ const promptEl = document.querySelector("#prompt");
 const sendButton = document.querySelector("#send");
 const confirmationEl = document.querySelector("#confirmation");
 const confirmationText = document.querySelector("#confirmationText");
+const requestPreview = document.querySelector("#requestPreview");
 const approveButton = document.querySelector("#approveAction");
 const cancelButton = document.querySelector("#cancelAction");
 
@@ -19,16 +20,20 @@ function addMessage(role, text, extraClass = "") {
   messagesEl.scrollTop = messagesEl.scrollHeight;
   return el;
 }
+
 function setBusy(value) {
   sendButton.disabled = value;
   promptEl.disabled = value;
 }
+
 function showConfirmation(data) {
   pending = true;
-  confirmationText.textContent = data.description;
+  confirmationText.textContent = `${data.request.method} ${data.request.path}`;
+  requestPreview.textContent = JSON.stringify(data.request.body, null, 2);
   confirmationEl.classList.remove("hidden");
   approveButton.focus();
 }
+
 async function postJson(path, body) {
   const response = await fetch(path, {
     method: "POST",
@@ -39,6 +44,7 @@ async function postJson(path, body) {
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
   return data;
 }
+
 async function submitMessage(message) {
   setBusy(true);
   const typing = addMessage("assistant", "Thinking…");
@@ -56,6 +62,7 @@ async function submitMessage(message) {
     promptEl.focus();
   }
 }
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = promptEl.value.trim();
@@ -63,12 +70,14 @@ form.addEventListener("submit", async (event) => {
   promptEl.value = "";
   await submitMessage(message);
 });
+
 promptEl.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     form.requestSubmit();
   }
 });
+
 async function resolveAction(approved) {
   if (!conversationId || !pending) return;
   approveButton.disabled = cancelButton.disabled = true;
@@ -83,5 +92,6 @@ async function resolveAction(approved) {
     approveButton.disabled = cancelButton.disabled = false;
   }
 }
+
 approveButton.addEventListener("click", () => resolveAction(true));
 cancelButton.addEventListener("click", () => resolveAction(false));
