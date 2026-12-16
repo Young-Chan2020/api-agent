@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Agent</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="mark">A</div>
+      <div><h1>API Agent</h1><p>Ask questions. Get answers from your API.</p></div>
+      <span class="status"><i></i> Local</span>
+    </header>
+    <section id="messages" class="messages" aria-live="polite">
+      <div class="welcome"><h2>How can I help?</h2><p>Ask me to look up, create, update, or delete data through the configured API.</p></div>
+    </section>
+    <div id="confirmation" class="confirmation hidden">
+      <div><strong>Confirm this action?</strong><p id="confirmationText"></p></div>
+      <div class="actions"><button id="cancelAction" class="secondary">Cancel</button><button id="approveAction" class="danger">Confirm action</button></div>
+    </div>
+    <form id="composer">
+      <textarea id="prompt" rows="1" placeholder="Message your API Agent..." required></textarea>
+      <button id="send" type="submit" aria-label="Send">↑</button>
+    </form>
+    <footer>API credentials stay on the server. Write actions require confirmation.</footer>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
